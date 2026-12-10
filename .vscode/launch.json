@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug test_api",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build-debug/tests/test_api",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "meson: build debug"
+        },
+        {
+            "name": "Debug csvclean on the open file",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/build-debug/csvclean",
+            "args": ["--check", "-v", "${file}"],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "meson: build debug"
+        }
+    ]
+}
