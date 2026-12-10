@@ -53,6 +53,8 @@ static int options_valid(const csvc_options *o)
         return 0;
     if (o->delimiter != '\0' && o->delimiter == o->quote)
         return 0;
+    // All unknown bits are rejected by using inverted
+    // CSVC_FIX_ALL mask
     if ((o->fixes & ~(unsigned)CSVC_FIX_ALL) != 0)
         return 0;
     return 1;
@@ -178,6 +180,8 @@ const char *csvc_diag_name(csvc_diag_code code)
     case CSVC_DIAG_INVALID_UTF8:       return "invalid-utf8";
     case CSVC_DIAG_REPEATED_HEADER:    return "repeated-header";
     case CSVC_DIAG_BLANK_LINE:         return "blank-line";
+    case CSVC_DIAG__END:
+        break;      /* not a code: fall through to "unknown" */
     }
     return "unknown";
 }

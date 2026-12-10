@@ -1,6 +1,7 @@
 /*
  * test_api.c - tests for the libcsvclean API surface
  */
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -51,24 +52,33 @@ static void test_new_free(void)
 
 static void test_invalid_options(void)
 {
-    csvc_ctx *ctx = (csvc_ctx *)1;
+    csvc_ctx *ctx = (csvc_ctx *)1;   /* bogus not NULL value */
     csvc_options o;
 
+    /* Check for quote as delimiter */
     csvc_options_init(&o);
     o.delimiter = '"';                 /* same as quote */
     CHECK(csvc_new(&ctx, &o) == CSVC_ERR_INVALID);
     CHECK(ctx == NULL);
 
+    /* Check for delimiter is newline */
     csvc_options_init(&o);
     o.delimiter = '\n';
     CHECK(csvc_new(&ctx, &o) == CSVC_ERR_INVALID);
 
+    /* Check for empty quote char */
     csvc_options_init(&o);
     o.quote = '\0';
     CHECK(csvc_new(&ctx, &o) == CSVC_ERR_INVALID);
 
+    /* Check first unknown fix bit */
     csvc_options_init(&o);
-    o.fixes = 1u << 30;                /* unknown fix bit */
+    o.fixes = CSVC_FIX__END;
+    CHECK(csvc_new(&ctx, &o) == CSVC_ERR_INVALID);
+
+    /* Check highest posible bit */
+    csvc_options_init(&o);
+    o.fixes = 1u << (sizeof(unsigned) * CHAR_BIT -1 );
     CHECK(csvc_new(&ctx, &o) == CSVC_ERR_INVALID);
 }
 
@@ -106,7 +116,7 @@ static void test_names(void)
         CHECK(strcmp(csvc_strerror(code), "unknown error") != 0);
     CHECK(strcmp(csvc_strerror(12345), "unknown error") == 0);
 
-    for (code = CSVC_DIAG_BOM; code <= CSVC_DIAG_BLANK_LINE; code++)
+    for (code = CSVC_DIAG_BOM; code < CSVC_DIAG__END; code++)
         CHECK(strcmp(csvc_diag_name((csvc_diag_code)code), "unknown") != 0);
     CHECK(strcmp(csvc_diag_name(CSVC_DIAG_UNCLOSED_QUOTE),
                  "unclosed-quote") == 0);

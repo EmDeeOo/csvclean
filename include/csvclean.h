@@ -50,7 +50,8 @@ enum {
     CSVC_FIX_QUOTES         = 1 << 2, /* unclosed, stray, smart, backslash */
     CSVC_FIX_TRAILING_DELIM = 1 << 3, /* drop an empty extra last field */
     CSVC_FIX_WHITESPACE     = 1 << 4, /* trim blanks around unquoted fields */
-    CSVC_FIX_ALL            = (1 << 5) - 1
+    CSVC_FIX__END           = 1 << 5, /* not a fix, one past the highest bit */
+    CSVC_FIX_ALL            = CSVC_FIX__END - 1 /* all fixes */
 };
 
 /* ---- Diagnostics ------------------------------------------------------------ */
@@ -79,7 +80,8 @@ typedef enum csvc_diag_code {
     CSVC_DIAG_CONTROL_CHAR,
     CSVC_DIAG_INVALID_UTF8,
     CSVC_DIAG_REPEATED_HEADER,
-    CSVC_DIAG_BLANK_LINE
+    CSVC_DIAG_BLANK_LINE,
+    CSVC_DIAG__END                   /* Not a code: one past the last */
 } csvc_diag_code;
 
 /* Pointers in a diagnostic are valid only during the callback. */
