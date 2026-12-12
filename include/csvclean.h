@@ -81,6 +81,7 @@ typedef enum csvc_diag_code {
     CSVC_DIAG_INVALID_UTF8,
     CSVC_DIAG_REPEATED_HEADER,
     CSVC_DIAG_BLANK_LINE,
+    CSVC_DIAG_FIELD_TOO_LONG,
     CSVC_DIAG__END                   /* Not a code: one past the last */
 } csvc_diag_code;
 

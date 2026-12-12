@@ -47,7 +47,7 @@ typedef struct tok {
 
 // int tok_init(tok *t )
 //
-//    Initializes tok, return non 0 on error
+//    Initializes tok, return CSVC_OK / CSVC_ERR_...
 //
 int tok_init(tok *t);
 

@@ -76,7 +76,7 @@ static void test_invalid_options(void)
     o.fixes = CSVC_FIX__END;
     CHECK(csvc_new(&ctx, &o) == CSVC_ERR_INVALID);
 
-    /* Check highest posible bit */
+    /* Check highest possible bit */
     csvc_options_init(&o);
     o.fixes = 1u << (sizeof(unsigned) * CHAR_BIT -1 );
     CHECK(csvc_new(&ctx, &o) == CSVC_ERR_INVALID);
