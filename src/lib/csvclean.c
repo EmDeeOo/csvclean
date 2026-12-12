@@ -180,6 +180,7 @@ const char *csvc_diag_name(csvc_diag_code code)
     case CSVC_DIAG_INVALID_UTF8:       return "invalid-utf8";
     case CSVC_DIAG_REPEATED_HEADER:    return "repeated-header";
     case CSVC_DIAG_BLANK_LINE:         return "blank-line";
+    case CSVC_DIAG_FIELD_TOO_LONG:     return "field overflows internal buffer";
     case CSVC_DIAG__END:
         break;      /* not a code: fall through to "unknown" */
     }
