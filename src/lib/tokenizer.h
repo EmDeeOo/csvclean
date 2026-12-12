@@ -25,10 +25,8 @@ typedef enum tok_event {
     TOK_EV_NONE = 0,            // No event occurred
     TOK_EV_FLD_END,             // Field ended
     TOK_EV_REC_END,             // Field and record ended.
-    TOK_EV_ERROR,               // Error in input detected
+    TOK_EV_ERROR                // Error in input detected
                                 //    check diag_code
-    TOK_EV_BLANK_LN,            // Blank line detected
-    TOK_EV_FIELD_TOO_LONG       // Internal buffer full
 } tok_event;
 
 
@@ -49,17 +47,19 @@ typedef struct tok {
 //
 //    Initializes tok, return CSVC_OK / CSVC_ERR_...
 //
-int tok_init(tok *t);
+CSVC_NODISCARD int tok_init(tok *t);
 
 // tok_event tok_feed(tok *t, unsigned char byte);
 //
-//    tokenize a byte, return tok_event
+//      tokenize a byte, return tok_event. When t is NULL, return will
+//      be TOK_EV_ERROR, no diag code can/will be set
 //
 tok_event tok_feed(tok *t, unsigned char byte);
 
 // tok_event tok_finish(tok *t);
 //
-//    end of input return event caused by <END-OF-INPUT>
+//      end of input return event caused by <END-OF-INPUT>. When t is NULL
+//      return will be TOK_EV_ERROR, no diag code can/will be set.
 //
 tok_event tok_finish(tok *t);
 

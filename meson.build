@@ -25,6 +25,7 @@ inc = include_directories('include')
 # The library: static and shared, only csvc_ symbols exported.
 libcsvclean = both_libraries('csvclean',
   'src/lib/csvclean.c',
+  'src/lib/tokenizer.c',
   include_directories: inc,
   c_args: ['-DCSVCLEAN_VERSION="@0@"'.format(meson.project_version())],
   gnu_symbol_visibility: 'hidden',
