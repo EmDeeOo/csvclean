@@ -23,3 +23,4 @@ test_tok = executable('test_tok',
   '../src/lib/tokenizer.c',
   dependencies: csvclean_dep
 )
+test('tokenizer',test_tok)

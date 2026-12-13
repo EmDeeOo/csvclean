@@ -10,12 +10,20 @@
  #include "../src/lib/tokenizer.h"
 
 static int failures;
+unsigned char s_in[320];
+unsigned char s_out[320];
+tok t;
 
+
+static void test_init(void) {
+    CHECK(tok_init(&t) == CSVC_OK);
+}
 
 int main(void)
 {
     failures = 0;
 
+    test_init();
     if(failures != 0) {
         fprintf(stderr, "%d check(s) failed\n", failures);
         return 1;
