@@ -6,6 +6,7 @@
  #include <string.h>
 
  #include "csvclean.h"
+ #include "test_macro.h"
  #include "../src/lib/tokenizer.h"
 
 static int failures;
