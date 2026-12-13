@@ -34,8 +34,10 @@ typedef enum tok_event {
 //
 typedef struct tok {
     tok_state         state;      // Current state
-    char              buf[256];   // Return TOK_EV_FIELD_TOO_LONG
-                                  //   when: len == sizeof(t->buf)-1
+    char              buf[256];   // Return TOK_EV_ERROR
+                                  //    when: len == sizeof(t->buf)-1
+                                  //    and set diag-code to
+                                  //    CSVC_DIAG_FIELD_TOO_LONG
     size_t            len;        // Length of data in buf
     csvc_diag_code    diag_code;  // diag error code, only valid
                                   // after TOK_EV_ERROR
