@@ -69,8 +69,10 @@ tok_event tok_feed(tok *t, unsigned char byte)
 
     // reset len, in state 0 and 1 before we do anything else
     //
-    if( t->state == TOK_ST_START_REC || t->state == TOK_ST_START_FLD )
+    if( t->state == TOK_ST_START_REC || t->state == TOK_ST_START_FLD ) {
         t->len = (size_t)0;
+        t->buf[0] = '\0';
+    }
 
     // actions taken depends on the current state.
     // the case <END-OF-INPUT> from the table is
@@ -254,8 +256,11 @@ tok_event tok_finish(tok *t) {
 
     // reset len, in state 1 before we do anything else
     //
-    if( t->state == TOK_ST_START_FLD )
+    if( t->state == TOK_ST_START_FLD ) {
         t->len = (size_t)0;
+        t->buf[0] = '\0';
+    }
+
 
     // We're dealing with <END-OF-INPUT>
     //
