@@ -1,7 +1,7 @@
 /*
  * test_tok.c - tests for the tokenizer
  */
-#include <limits.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -10,7 +10,7 @@
 #include "tokenizer.h"
 
 // Set bufsize to work with twice the value of TOK_BUF_SIZE
-#define TEST_TOK_BUF_SIZE   2 * TOK_BUF_SIZE
+#define TEST_TOK_BUF_SIZE   (2 * TOK_BUF_SIZE)
 
 static int failures;
 
@@ -27,30 +27,64 @@ static struct test_case a_test_cases[] = {
     {"\"\"\n",                    "[]|"},                     // empty quoted field
     {"a,",                        "[a],[]|"},                 // unq+empty+eof
     { "a,b,c",                    "[a],[b],[c]|" },           // all unquoted
-    {"\"a\",\"b\",\"c\"",         "[a],[b],[c]|"},            // all qouted
+    {"\"a\",\"b\",\"c\"",         "[a],[b],[c]|"},            // all quoted
     {"\"a\n",                     "!UQ[a\n]|"},               // unclosed quote
     {"\"a\nb",                    "!UQ[a\nb]|"},              // unclosed with extra
     {"\"a\",b,\"c\"",             "[a],[b],[c]|"},            // mixed
     {"a,\n",                      "[a],[]|"},                 // one plus empty
     {"a,,c",                     "[a],[],[c]|" },            // empty field
     {"a,,c\n",                   "[a],[],[c]|" },            // empty field nl
-    {"\"a,b\",c\n",              "[a,b],[c]|" },             // fieldsep inside quotes
+    {"\"a,b\",c\n",              "[a,b],[c]|" },             // field-sep inside quotes
     {"ab\"cd,e\n",               "!SQ[ab\"cd],[e]|"},        // stray quote
     {"\"He is 5\" tall\",x",     "!SQ!SQ[He is 5\" tall\"],[x]|"},  // stray quote again
     {"\"He said \"\"hi\"\"\",x", "[He said \"hi\"],[x]|"},   // valid use of double quote
     {"\"line 1\nline 2\"",       "[line 1\nline 2]|"},       // newline in quote
     {"\"ab\"xyz,e\nf,g",         "!SQ[ab\"xyz],[e]|[f],[g]|"},  // stray with extras
-    {"a\n\nb\n",                 "[a]|!BL[b]|"}              // newline outsde quotes
+    {"a\n\nb\n",                 "[a]|!BL[b]|"}              // newline outside quotes
 };
 
 static size_t a_len = sizeof(a_test_cases) / sizeof(a_test_cases[0]);
 
 
-// write_error() - helper to print-escaped our error
+// print_escaped()  -  Helper to display a newline as a glyph
 //
-static void write_error(const struct test_case *c, const char *output ){
-    return;
+static void print_escaped(FILE *stream, const char *s)
+{
+    int count_x = 0;
+
+    for(;*s;s++) {
+        if(*s == '\n')
+            fputs("↵", stream);
+        else if(*s =='x')
+            count_x++;
+        else    // we have another character
+        {
+            if(count_x) {
+                if( count_x <= 8) {
+                    // Don't abbreviate
+                    for(;count_x;count_x--) {
+                        fputc('x', stderr);
+                    }
+                } else {
+                    fprintf(stderr, "{%d*x}", count_x);
+                    count_x = 0;
+                }
+            }
+            fputc(*s, stderr);
+        }
+    }
+    // might still have count_x x-es
+    if(count_x){
+        if(count_x<=8) {
+            // Don't abbreviate
+            for(;count_x;count_x--)
+                fputc('x', stderr);
+        } else {
+            fprintf(stderr, "{%d*x}", count_x);
+        }
+    }
 }
+
 
 // Helper to copy the contents of buf into our output string
 //
@@ -141,9 +175,32 @@ static void run_test_case(const struct test_case *c)
     write_output(pr, &t, te);
 
     bool bOk = strcmp(sReturn, c->pOut) == 0 ? true : false;
-    if(!bOk)
-        write_error(c, sReturn);
+    if(!bOk) {
+        fputs("case : ", stderr);       print_escaped(stderr, c->pIn);
+        fputs(" expected: ", stderr);   print_escaped(stderr, c->pOut);
+        fputs(" got: ", stderr);        print_escaped(stderr, sReturn);
+    }
     CHECK(bOk);
+
+    // Let's see what a second call to tok_finish brings us
+    //
+    te = tok_finish(&t);
+    bOk = (te == TOK_EV_NONE);
+    if(!bOk) {
+        fputs("2nd tok_finish() on case: ", stderr);     print_escaped(stderr, c->pIn);
+        fputs(" returned: ", stderr );
+        switch(te){
+            // TOK_EV_NONE could/should not happen.  However it is making the
+            // compiler happy, and it's usefull for debug to test this section
+            // while tokenizer is okay.
+            //
+            case TOK_EV_NONE:    fputs("TOK_EV_NONE ", stderr); break;
+            case TOK_EV_ERROR:   fputs("TOK_EV_ERROR ", stderr); break;
+            case TOK_EV_FLD_END: fputs("TOK_EV_FLD_END ", stderr); break;
+            case TOK_EV_REC_END: fputs("TOK_EV_REC_END ", stderr); break;
+        }
+        CHECK(bOk);
+    }
 }
 
 
@@ -356,6 +413,7 @@ static void run_edge_cases(void)
 
     return;
 }
+
 
 // ====================================================================================
 // int main(void)
