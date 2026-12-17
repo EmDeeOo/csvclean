@@ -20,6 +20,7 @@ test('cli bad delimiter', csvclean_exe, args: ['-d', ',,'], should_fail: true)
 #
 test_tok = executable('test_tok',
   'test_tok.c',
+  include_directories: include_directories('../src/lib'),
   dependencies: csvclean_dep
 )
 test('tokenizer',test_tok)

@@ -7,7 +7,10 @@
 
 #include "csvclean.h"
 #include "test_macro.h"
-#include "../src/lib/tokenizer.h"
+#include "tokenizer.h"
+
+// Set bufsize to work with twice the value of TOK_BUF_SIZE
+#define TEST_TOK_BUF_SIZE   2 * TOK_BUF_SIZE
 
 static int failures;
 
@@ -41,6 +44,13 @@ static struct test_case a_test_cases[] = {
 };
 
 static size_t a_len = sizeof(a_test_cases) / sizeof(a_test_cases[0]);
+
+
+// write_error() - helper to print-escaped our error
+//
+static void write_error(const struct test_case *c, const char *output ){
+    return;
+}
 
 // Helper to copy the contents of buf into our output string
 //
@@ -103,7 +113,7 @@ static int write_output(char *dest, const tok *t, tok_event te)
 //
 static void run_test_case(const struct test_case *c)
 {
-    char sReturn[512];          // Big enhoug to test a 256 overflow
+    char sReturn[TEST_TOK_BUF_SIZE];  // 2 times TOK_BUF_SIZE
 
     tok t;
     tok_event te;
@@ -130,7 +140,9 @@ static void run_test_case(const struct test_case *c)
     te = tok_finish(&t);
     write_output(pr, &t, te);
 
-    char bOk = strcmp(sReturn, c->pOut) == 0 ? 1 : 0;
+    bool bOk = strcmp(sReturn, c->pOut) == 0 ? true : false;
+    if(!bOk)
+        write_error(c, sReturn);
     CHECK(bOk);
 }
 
@@ -167,11 +179,11 @@ static char * fill_ec_buf(char *buf, const size_t n, const bool b_field, char c_
 //
 static void run_edge_cases(void)
 {
-    size_t len_prefill = sizeof((tok *)0)->buf-1;      // prefil data to reach edge
-    struct test_case tc;        // Our test case we
-    char   sIn[512];            // buffers for our test case
-    char   sOut[512];
-    char   *pIn, *pOut;         // pointers to hold write pos
+    size_t len_prefill = sizeof((tok *)0)->buf-1;   // prefill data to reach edge
+    struct test_case tc;                            // Our test case
+    char   sIn[TEST_TOK_BUF_SIZE];                  // buffers for our test case
+    char   sOut[TEST_TOK_BUF_SIZE];
+    char   *pIn, *pOut;                             // pointers to hold write pos
 
     // connect the buffers.
     tc.pIn =  sIn;
