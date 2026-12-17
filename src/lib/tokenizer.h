@@ -8,6 +8,10 @@
 #include <stdbool.h>
 #include "csvclean.h"           // needed for csvc_diag_code
 
+// Set internal buf size
+#define TOK_BUF_SIZE  256
+
+
 // ========== Data structures ======================================= //
 // tok_state:   current state of the tokenizer.
 //
@@ -34,16 +38,16 @@ typedef enum tok_event {
 //  struct tok:  Record holder for tok_feed
 //
 typedef struct tok {
-    tok_state         state;      // Current state
-    char              buf[256];   // Return TOK_EV_ERROR
-                                  //    when: len == sizeof(t->buf)-1
-                                  //    and set diag-code to
-                                  //    CSVC_DIAG_FIELD_TOO_LONG
-    size_t            len;        // Length of data in buf
-    csvc_diag_code    diag_code;  // diag error code, only valid
-                                  // after TOK_EV_ERROR
-    bool              b_overflow; // set true after
-                                  //    CSVC_DIAG_FIELD_TOO_LONG
+    tok_state         state;                // Current state
+    char              buf[TOK_BUF_SIZE];    // Return TOK_EV_ERROR
+                                            //    when: len == sizeof(t->buf)-1
+                                            //    and set diag-code to
+                                            //    CSVC_DIAG_FIELD_TOO_LONG
+    size_t            len;                  // Length of data in buf
+    csvc_diag_code    diag_code;            // diag error code, only valid
+                                            // after TOK_EV_ERROR
+    bool              b_overflow;           // set true after
+                                            //    CSVC_DIAG_FIELD_TOO_LONG
 } tok;
 
 // ========== Function Headers ======================================= //
