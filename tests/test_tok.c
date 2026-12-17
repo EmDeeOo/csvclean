@@ -63,14 +63,14 @@ static void print_escaped(FILE *stream, const char *s)
                 if( count_x <= 8) {
                     // Don't abbreviate
                     for(;count_x;count_x--) {
-                        fputc('x', stderr);
+                        fputc('x', stream);
                     }
                 } else {
-                    fprintf(stderr, "{%d*x}", count_x);
+                    fprintf(stream, "{%d*x}", count_x);
                     count_x = 0;
                 }
             }
-            fputc(*s, stderr);
+            fputc(*s, stream);
         }
     }
     // might still have count_x x-es
@@ -78,9 +78,9 @@ static void print_escaped(FILE *stream, const char *s)
         if(count_x<=8) {
             // Don't abbreviate
             for(;count_x;count_x--)
-                fputc('x', stderr);
+                fputc('x', stream);
         } else {
-            fprintf(stderr, "{%d*x}", count_x);
+            fprintf(stream, "{%d*x}", count_x);
         }
     }
 }
