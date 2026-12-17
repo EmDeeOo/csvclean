@@ -5,6 +5,7 @@
 #define TOKENIZER_H
 
 #include <stddef.h>
+#include <stdbool.h>
 #include "csvclean.h"           // needed for csvc_diag_code
 
 // ========== Data structures ======================================= //
@@ -41,7 +42,7 @@ typedef struct tok {
     size_t            len;        // Length of data in buf
     csvc_diag_code    diag_code;  // diag error code, only valid
                                   // after TOK_EV_ERROR
-    unsigned char     b_overflow; // set true after
+    bool              b_overflow; // set true after
                                   //    CSVC_DIAG_FIELD_TOO_LONG
 } tok;
 

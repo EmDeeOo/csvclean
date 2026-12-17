@@ -25,7 +25,7 @@ static tok_event add_to_field(tok *t, unsigned char byte)
             t->buf[t->len] = '\0';  // string terminate
             te = TOK_EV_ERROR;
             t->diag_code = CSVC_DIAG_FIELD_TOO_LONG;
-            t->b_overflow = 1;
+            t->b_overflow = true;
         } // else drop byte silently
     } else {
         // We're good.
@@ -75,7 +75,7 @@ tok_event tok_feed(tok *t, unsigned char byte)
     if( t->state == TOK_ST_START_REC || t->state == TOK_ST_START_FLD ) {
         t->len = (size_t)0;
         t->buf[0] = '\0';
-        t->b_overflow = 0;
+        t->b_overflow = false;
     }
 
     // actions taken depends on the current state.
@@ -263,7 +263,7 @@ tok_event tok_finish(tok *t) {
     if( t->state == TOK_ST_START_FLD ) {
         t->len = (size_t)0;
         t->buf[0] = '\0';
-        t->b_overflow = 0;
+        t->b_overflow = false;
     }
 
 
