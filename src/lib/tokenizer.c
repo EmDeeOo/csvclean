@@ -21,9 +21,12 @@ static tok_event add_to_field(tok *t, unsigned char byte)
 
     if( t->len == sizeof(t->buf)-1 ) {
         // Oops, no can do!
-        t->buf[t->len] = '\0';  // string terminate
-        te = TOK_EV_ERROR;
-        t->diag_code = CSVC_DIAG_FIELD_TOO_LONG;
+        if(!t->b_overflow) {
+            t->buf[t->len] = '\0';  // string terminate
+            te = TOK_EV_ERROR;
+            t->diag_code = CSVC_DIAG_FIELD_TOO_LONG;
+            t->b_overflow = 1;
+        } // else drop byte silently
     } else {
         // We're good.
         t->buf[t->len++] = byte;
@@ -67,11 +70,12 @@ tok_event tok_feed(tok *t, unsigned char byte)
         return TOK_EV_ERROR;        // Can't set diag code, because we have no tok
 
 
-    // reset len, in state 0 and 1 before we do anything else
+    // reset len, buf, b_overflow  in state 0 and 1 before we do anything else
     //
     if( t->state == TOK_ST_START_REC || t->state == TOK_ST_START_FLD ) {
         t->len = (size_t)0;
         t->buf[0] = '\0';
+        t->b_overflow = 0;
     }
 
     // actions taken depends on the current state.
@@ -254,11 +258,12 @@ tok_event tok_finish(tok *t) {
         return TOK_EV_ERROR;        // Can't set diag code, because we have no tok
 
 
-    // reset len, in state 1 before we do anything else
+    // reset len, buf, b_overflow in state 1 before we do anything else
     //
     if( t->state == TOK_ST_START_FLD ) {
         t->len = (size_t)0;
         t->buf[0] = '\0';
+        t->b_overflow = 0;
     }
 
 
