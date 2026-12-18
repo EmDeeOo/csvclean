@@ -34,6 +34,22 @@
                 "isDefault": true
             },
             "problemMatcher": []
+        },
+        {
+            "label":  "compile work-file",
+            "type":   "shell",
+            "command": "gcc",
+            "args": [
+                "-g", "-O0", "-Wall", "-Wextra", "-DDEBUG",
+                "-I${workspaceFolder}/include",
+                "-I${workspaceFolder}/src/lib",
+                "-o", "${fileBasenameNoExtension}",
+                "${file}"
+            ],
+            "options": {
+                "cwd":  "${workspaceFolder}/work"
+            },
+            "problemMatcher": "$gcc"
         }
     ]
 }

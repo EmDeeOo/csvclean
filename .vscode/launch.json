@@ -1,6 +1,7 @@
 {
     "version": "0.2.0",
     "configurations": [
+
         {
             "name": "Debug test_api",
             "type": "lldb",
@@ -16,6 +17,14 @@
             "program": "${workspaceFolder}/build-debug/tests/test_tok",
             "cwd": "${workspaceFolder}",
             "preLaunchTask": "meson: build debug"
+        },
+        {
+            "name": "Debug work",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/work/${fileBasenameNoExtension}",
+            "cwd": "${workspaceFolder}/work",
+            "preLaunchTask": "compile work-file"
         },
         {
             "name": "Debug csvclean on the open file",
