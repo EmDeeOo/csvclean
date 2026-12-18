@@ -1,4 +1,5 @@
 {
+    "chat.fontSize": 15,
     "mesonbuild.buildFolder": "build-debug",
     "mesonbuild.configureOptions": ["-Dbuildtype=debug", "-Db_colorout=auto"]
 }
