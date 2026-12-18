@@ -5,8 +5,14 @@ A streaming CSV checker and repairer written in C:
 - **libcsvclean**: the library (`libcsvclean.a`, `libcsvclean.so`, `csvclean.h`, `csvclean.pc`)
 - **csvclean**: a command line tool built on the library
 
-Status: skeleton only. The API and the CLI exist, but processing returns "not
-implemented yet". The design is in `notes/csvclean-handoff.md`.
+## Status
+
+In progress.
+
+- Done: the public API, command-line option handling, and a streaming tokenizer
+  that recovers from stray and unclosed quotes. The tokenizer has 26 test cases.
+- Next: the record layer, then connecting it to `csvc_process()`. Until then,
+  processing a file returns "not implemented yet".
 
 ## Build
 
@@ -23,7 +29,7 @@ meson setup build-asan -Db_sanitize=address,undefined
 meson test -C build-asan
 ```
 
-## Usage
+## Planned usage
 
 ```sh
 csvclean --check data.csv           # report problems; exit 1 if any

@@ -1,7 +1,7 @@
 /*
  * csvclean.c - context handling and entry points of libcsvclean
  *
- * Pipeline (see notes/csvclean-handoff.md):
+ * Pipeline:
  *   reader -> tokenizer -> record checks -> column rules -> callbacks
  * Only the context and the API surface exist so far.
  */
