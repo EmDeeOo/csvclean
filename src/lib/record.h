@@ -18,23 +18,31 @@ typedef struct rec_item {
     bool    quoted;
 } rec_item;
 
+// rec_ainfo  info about the growing arrays
+//
+typedef struct rec_ainfo {
+    size_t      cap;                // elements that fit
+    size_t      used;               // elements filled;
+                                    //  for fields_sz: the number
+                                    //  of fields.
+} rec_ainfo;
+
+
 // The rec(ord) definition
 //
 typedef struct rec {
     char *          bytes;          // the data of the fields
     rec_item *      items;          // bookkeeping for bytes
     csvc_field *    fields;         // The collection of fields
-    size_t          cap_bytes;      // current capacity of bytes
-    size_t          cap_items;      // current capacity of items and fields
-    size_t          fld_count;      // How many fields do we have so far
+    rec_ainfo       bytes_sz;       // stats on the byte array
+    rec_ainfo       fields_sz;      // stats on items and fields
 } rec;
 
 // ========== Function Headers ======================================= //
 
 // csvc_status rec_init(rec *r)
 //
-//      Initializes rec. Allocates memory for growable arrays for bytes
-//      items and fields.
+//      Initializes rec. Set values to 0 and pointers to NULL
 //
 //  Return values:
 //      CSVC_OK               Ok
@@ -57,13 +65,15 @@ CSVC_NODISCARD csvc_status rec_add_field(rec *r, const csvc_field *f);
 // csvc_status rec_get_fields(rec *r, size_t *n, const csvc_field **f)
 //
 //      Build the internal fields array and return number of
-//      fields *n and a pointer to the array **f to the caller.
+//      fields *n and a pointer to the array *f to the caller.
 //
 //  Return values:
 //      CSVC_OK               Ok
 //      CSVC_ERR_INVALID      bad argument
 //
-//  On failure: *n = 0 and *f = NULL
+//  If there are currently no fields in the record, rec_get_fields will
+//  return  *n = 0 and *f will be  NULL. On failure will also return
+//  *n = 0 and *f = NULL.
 //
 CSVC_NODISCARD csvc_status rec_get_fields(rec *r, size_t *n, const csvc_field **f);
 
@@ -80,9 +90,9 @@ void rec_clear(rec *r);
 // void rec_free(rec *r)
 //
 //      Last call, clean-up. It frees bytes, items and fields.
-//      and sets values to 0 and pointers to NULL.  Therfore it
-//      is save to call rec_free() twice. If the given *r == NULL
-//      nothing will, happen.
+//      and sets values to 0 and pointers to NULL.  Therefore it
+//      is safe to call rec_free() twice. If the given r == NULL
+//      nothing will happen.
 //
 void rec_free(rec *r);
 
