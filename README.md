@@ -45,3 +45,7 @@ src/lib/             library
 src/cli/             command line tool
 tests/               unit tests and sample files
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
